@@ -15,6 +15,9 @@ def to_long(data, dataset):
         return long.dropna(subset=["value"])
     if isinstance(data, pd.Series):
         data=data.to_frame(name=dataset)
+    if any(isinstance(c, tuple) for c in data.columns):
+        # dk1 mixes 1 and 2 level columns over the year
+        data.columns=pd.MultiIndex.from_tuples([c if isinstance(c, tuple) else (c, "Actual Aggregated") for c in data.columns])
     if isinstance(data.columns, pd.MultiIndex):
         # generation has 2 levels, only need actual aggregated
         data=data.loc[:, data.columns.get_level_values(1) == "Actual Aggregated"]
@@ -75,7 +78,7 @@ def main():
     token=os.getenv("ENTSOE_API_TOKEN")
     if not token or token == "your_token":
         sys.exit("No ENTSO-E token found. Put it in .env as ENTSOE_API_TOKEN=...")
-    client=EntsoePandasClient(api_key=token)
+    client=EntsoePandasClient(api_key=token, timeout=180)  # stops hanging requests
     zones=[sys.argv[1]] if len(sys.argv) > 1 else list(ZONES)
     years=[int(sys.argv[2])] if len(sys.argv) > 2 else YEARS
     for zone in zones:

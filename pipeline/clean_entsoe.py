@@ -1,6 +1,9 @@
 # raw entsoe files -> hourly tables in utc
 import pandas as pd
+import requests
 from config import RAW, CLEAN, DATASETS
+
+ECB_URL="https://data-api.ecb.europa.eu/service/data/EXR/D.PLN.EUR.SP00.A?format=csvdata&startPeriod=2018-12-01&endPeriod=2019-12-31"
 
 RENAME={
     "prices": "price",
@@ -34,6 +37,28 @@ def duplicates_log(raw):
     dup=raw[raw.duplicated(key, keep=False)]
     return dup.groupby(["zone", "dataset", "variable"]).size().rename("duplicated_rows").reset_index()
 
+def pln_to_eur(raw):
+    # pl prices are in pln until market coupling (nov 2019), ecb daily rate
+    path=RAW / "fx" / "eur_pln_ecb.csv"
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        r=requests.get(ECB_URL, timeout=60)
+        r.raise_for_status()
+        path.write_bytes(r.content)
+    fx=pd.read_csv(path, usecols=["TIME_PERIOD", "OBS_VALUE"]).rename(columns={"TIME_PERIOD": "date", "OBS_VALUE": "pln_per_eur"})
+    fx["date"]=pd.to_datetime(fx.date)
+    pln=raw.unit == "PLN"
+    if not pln.any():
+        return raw
+    p=raw[pln].copy()
+    p["date"]=p.timestamp_utc.dt.tz_convert("Europe/Warsaw").dt.tz_localize(None).dt.normalize().astype(fx.date.dtype)
+    # no ecb rate on weekends, take last one before
+    p=pd.merge_asof(p.reset_index().sort_values("date"), fx.sort_values("date"), on="date").set_index("index")
+    raw.loc[p.index, "value"]=p.value / p.pln_per_eur
+    raw.loc[p.index, "unit"]="EUR"
+    print(f"converted {len(p):,} pln price rows to eur")
+    return raw
+
 def to_hourly(raw):
     # 15min -> hourly mean
     raw=raw.drop_duplicates(["zone", "dataset", "variable", "timestamp_utc"]).copy()
@@ -48,6 +73,7 @@ def main():
         raise SystemExit("No raw ENTSO-E files found. Run download_entsoe.py first.")
     raw["timestamp_utc"]=pd.to_datetime(raw.timestamp_utc, utc=True)
     print(f"raw rows: {len(raw):,}")
+    raw=pln_to_eur(raw)
     resolution_log(raw).to_parquet(CLEAN / "log_resolution.parquet", index=False)
     duplicates_log(raw).to_parquet(CLEAN / "log_duplicates.parquet", index=False)
     # prices should be eur everywhere, checking it here

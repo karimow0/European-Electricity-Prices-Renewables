@@ -1,11 +1,13 @@
 # token
 .env
 
-# data + db, pipeline rebuilds them
-data/
+# raw downloads + db stay local, pipeline rebuilds them
+# clean parquet is kept in git so notebooks run without a token
+data/raw/
+data/*.log
+data/download_start.txt
 *.duckdb
 *.duckdb.wal
-*.parquet
 
 # my notes
 notes/
