@@ -1,0 +1,21 @@
+# secrets
+.env
+
+# data and database (rebuilt by the pipeline)
+data/
+*.duckdb
+*.duckdb.wal
+*.parquet
+
+# personal learning notes
+notes/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# mac
+.DS_Store
