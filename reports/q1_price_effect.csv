@@ -1,0 +1,39 @@
+model,zone,var,coef,ci_low,ci_high,n,r2
+main,DE_LU,wind_fc_gw,-2.73,-3.009,-2.45,61317,0.816
+main,DE_LU,solar_fc_gw,-3.434,-3.683,-3.185,61317,0.816
+main,DK_1,wind_fc_gw,-25.926,-28.794,-23.059,60898,0.736
+main,DK_1,solar_fc_gw,-45.362,-50.537,-40.187,60898,0.736
+main,ES,wind_fc_gw,-4.929,-5.536,-4.322,61175,0.64
+main,ES,solar_fc_gw,-5.55,-6.047,-5.053,61175,0.64
+main,FR,wind_fc_gw,-4.286,-4.883,-3.689,60984,0.842
+main,FR,solar_fc_gw,-7.384,-8.037,-6.731,60984,0.842
+main,IT_NORD,wind_fc_gw,24.327,-56.28,104.934,60479,0.896
+main,IT_NORD,solar_fc_gw,-7.421,-8.624,-6.218,60479,0.896
+main,PL,wind_fc_gw,-8.597,-9.442,-7.752,50209,0.682
+main,PL,solar_fc_gw,-8.277,-8.945,-7.609,50209,0.682
+without 2022,DE_LU,wind_fc_gw,-2.164,-2.349,-1.979,52605,0.78
+without 2022,DE_LU,solar_fc_gw,-3.019,-3.212,-2.826,52605,0.78
+without 2022,DK_1,wind_fc_gw,-20.284,-22.371,-18.196,52261,0.635
+without 2022,DK_1,solar_fc_gw,-41.892,-46.056,-37.727,52261,0.635
+without 2022,ES,wind_fc_gw,-4.585,-5.059,-4.11,52416,0.793
+without 2022,ES,solar_fc_gw,-4.738,-5.071,-4.404,52416,0.793
+without 2022,FR,wind_fc_gw,-3.756,-4.109,-3.404,52262,0.796
+without 2022,FR,solar_fc_gw,-6.799,-7.223,-6.376,52262,0.796
+without 2022,IT_NORD,wind_fc_gw,1.489,-34.761,37.74,51743,0.891
+without 2022,IT_NORD,solar_fc_gw,-6.975,-7.846,-6.105,51743,0.891
+without 2022,PL,wind_fc_gw,-7.467,-8.212,-6.722,41449,0.658
+without 2022,PL,solar_fc_gw,-8.122,-8.755,-7.49,41449,0.658
+actual generation,DE_LU,wind_fc_gw,-2.754,-3.04,-2.468,61368,0.813
+actual generation,DE_LU,solar_fc_gw,-3.156,-3.399,-2.913,61368,0.813
+actual generation,DK_1,wind_fc_gw,-21.263,-23.598,-18.927,61356,0.729
+actual generation,DK_1,solar_fc_gw,-39.897,-44.662,-35.132,61356,0.729
+actual generation,ES,wind_fc_gw,-4.77,-5.383,-4.157,61327,0.631
+actual generation,ES,solar_fc_gw,-5.2,-5.676,-4.724,61327,0.631
+actual generation,FR,wind_fc_gw,-4.465,-5.101,-3.83,61313,0.839
+actual generation,FR,solar_fc_gw,-7.578,-8.342,-6.815,61313,0.839
+actual generation,IT_NORD,wind_fc_gw,2.74,-39.158,44.638,61368,0.897
+actual generation,IT_NORD,solar_fc_gw,-7.086,-8.276,-5.896,61368,0.897
+actual generation,PL,wind_fc_gw,-8.916,-9.788,-8.044,50209,0.686
+actual generation,PL,solar_fc_gw,-7.851,-8.518,-7.184,50209,0.686
+ES with gas cap dummy,ES,wind_fc_gw,-4.898,-5.457,-4.34,61175,0.677
+ES with gas cap dummy,ES,solar_fc_gw,-6.298,-6.816,-5.779,61175,0.677
