@@ -1,21 +1,18 @@
-# secrets
+# token
 .env
 
-# data and database (rebuilt by the pipeline)
+# data + db, pipeline rebuilds them
 data/
 *.duckdb
 *.duckdb.wal
 *.parquet
 
-# personal learning notes
+# my notes
 notes/
 
-# python
 __pycache__/
 *.pyc
 .venv/
 venv/
 .ipynb_checkpoints/
-
-# mac
 .DS_Store

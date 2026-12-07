@@ -28,19 +28,20 @@ Needs Python 3.12 or newer.
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env   # then paste your ENTSO-E API token into .env
 ```
+
+Then make a `.env` file in the project folder with one line: `ENTSOE_API_TOKEN=your_token`.
 
 ## Running the pipeline
 
 Run from the project folder, in this order:
 
 ```
-python pipeline/download_fuel_prices.py   # gas and CO2 prices (no token needed)
-python pipeline/download_entsoe.py        # ENTSO-E data, needs the token in .env (slow, run once)
-python pipeline/clean_entsoe.py           # hourly tables in UTC
-python pipeline/validate.py               # data quality report -> reports/data_quality.md
-python pipeline/build_db.py               # DuckDB database -> data/electricity.duckdb
+python pipeline/download_fuel_prices.py   # gas + co2, no token needed
+python pipeline/download_entsoe.py        # needs token in .env, slow
+python pipeline/clean_entsoe.py           # hourly tables in utc
+python pipeline/validate.py               # writes reports/data_quality.md
+python pipeline/build_db.py               # builds data/electricity.duckdb
 ```
 
 Downloads are skipped if the file already exists, so a stopped run can be restarted.

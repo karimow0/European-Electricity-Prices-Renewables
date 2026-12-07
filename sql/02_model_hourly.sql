@@ -1,5 +1,4 @@
--- one row per zone and hour with everything the analysis needs
--- MW -> GW, local calendar fields, gas price of that month, latest known CO2 price
+-- main table for analysis, 1 row per zone+hour
 
 CREATE OR REPLACE VIEW model_hourly AS
 WITH base AS (
@@ -10,7 +9,7 @@ WITH base AS (
         h.price,
         h.load_forecast / 1000 AS load_fc_gw,
         h.load_actual / 1000 AS load_gw,
-        -- not every zone has offshore wind, so missing offshore counts as 0
+        -- no offshore in some zones
         (h.wind_onshore_forecast + COALESCE(h.wind_offshore_forecast, 0)) / 1000 AS wind_fc_gw,
         h.solar_forecast / 1000 AS solar_fc_gw
     FROM hourly h
@@ -19,7 +18,7 @@ WITH base AS (
 SELECT
     b.*,
     hour(b.local_time) AS local_hour,
-    dayofweek(b.local_time) AS weekday,          -- 0 = Sunday
+    dayofweek(b.local_time) AS weekday,          -- 0 = sunday
     month(b.local_time) AS month,
     year(b.local_time) AS year,
     dayofweek(b.local_time) IN (0, 6) AS is_weekend,
@@ -29,6 +28,6 @@ SELECT
 FROM base b
 LEFT JOIN gas_monthly g
     ON date_trunc('month', b.local_time) = g.month
--- ASOF join: take the last CO2 auction price on or before that day
+-- asof = last co2 price before that day (no auctions on weekends)
 ASOF LEFT JOIN co2_daily c
     ON CAST(b.local_time AS DATE) >= c.date;

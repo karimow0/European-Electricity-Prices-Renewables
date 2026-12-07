@@ -1,5 +1,5 @@
--- loads the clean Parquet files into DuckDB tables
--- {clean} is replaced by the path to data/clean by build_db.py
+-- clean parquet -> tables
+-- {clean} gets replaced in build_db.py
 
 CREATE OR REPLACE TABLE hourly AS
 SELECT * FROM read_parquet('{clean}/hourly.parquet');

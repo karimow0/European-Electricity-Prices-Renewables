@@ -1,9 +1,8 @@
-# turns raw ENTSO-E files into clean hourly tables (UTC) in data/clean/
+# raw entsoe files -> hourly tables in utc
 import pandas as pd
 
 from config import RAW, CLEAN, DATASETS
 
-# short, consistent column names
 RENAME = {
     "prices": "price",
     "Actual Load": "load_actual",
@@ -24,7 +23,7 @@ def read_raw(dataset):
 
 
 def resolution_log(raw):
-    # time step (in minutes) of each series per day, to spot hourly vs 15-min changes
+    # step in minutes per day, needed to see when 15min data starts
     raw = raw.drop_duplicates(["zone", "dataset", "variable", "timestamp_utc"])
     raw = raw.sort_values(["zone", "dataset", "variable", "timestamp_utc"])
     raw["step_min"] = raw.groupby(["zone", "dataset", "variable"]).timestamp_utc.diff().dt.total_seconds() / 60
@@ -41,7 +40,7 @@ def duplicates_log(raw):
 
 
 def to_hourly(raw):
-    # 15-minute values -> hourly mean; also keep how many values went into each hour
+    # 15min -> hourly mean
     raw = raw.drop_duplicates(["zone", "dataset", "variable", "timestamp_utc"]).copy()
     raw["hour_utc"] = raw.timestamp_utc.dt.floor("h")
     return (raw.groupby(["zone", "dataset", "variable", "hour_utc"])
@@ -58,18 +57,18 @@ def main():
 
     resolution_log(raw).to_parquet(CLEAN / "log_resolution.parquet", index=False)
     duplicates_log(raw).to_parquet(CLEAN / "log_duplicates.parquet", index=False)
-    # which units/currencies appear per zone and dataset (prices should only be EUR)
+    # prices should be eur everywhere, checking it here
     units = raw.groupby(["zone", "dataset"]).unit.unique().apply(lambda u: ", ".join(map(str, u)))
     units.reset_index().to_parquet(CLEAN / "log_units.parquet", index=False)
 
     hourly = to_hourly(raw)
 
-    # generation by fuel type stays in long format (many fuel types)
+    # generation stays long, too many fuel types
     gen = hourly[hourly.dataset == "generation"].drop(columns="dataset")
     gen = gen.rename(columns={"variable": "fuel_type", "value": "generation_mw"})
     gen.to_parquet(CLEAN / "generation_hourly.parquet", index=False)
 
-    # everything else becomes one wide table: one row per zone and hour
+    # rest goes wide, 1 row per zone+hour
     rest = hourly[hourly.dataset != "generation"].copy()
     is_fc = rest.dataset == "wind_solar_forecast"
     rest.loc[is_fc, "variable"] = rest.loc[is_fc, "variable"] + " forecast"
@@ -78,7 +77,7 @@ def main():
     wide = rest.pivot_table(index=["zone", "hour_utc"], columns="variable",
                             values="value", aggfunc="first").reset_index()
     wide.columns.name = None
-    # make sure every expected column exists, even if a zone has none of it (e.g. offshore wind)
+    # some zones have no offshore wind so col can be missing
     for col in EXPECTED_COLUMNS:
         if col not in wide:
             wide[col] = float("nan")

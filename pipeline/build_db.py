@@ -1,4 +1,4 @@
-# builds data/electricity.duckdb from the clean Parquet files and the SQL in sql/
+# builds the duckdb file from clean parquet + sql folder
 import duckdb
 
 from config import CLEAN, DB_PATH, ROOT

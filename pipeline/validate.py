@@ -1,11 +1,11 @@
-# data quality checks from docs/scope.md, results go to reports/data_quality.md
+# data checks, writes reports/data_quality.md
 import pandas as pd
 
 from config import CLEAN, REPORTS, ZONES, FIRST_YEAR, LAST_YEAR
 
 MAIN_COLUMNS = ["price", "load_actual", "load_forecast", "solar_forecast",
                 "wind_onshore_forecast", "wind_offshore_forecast"]
-PRICE_MIN, PRICE_MAX = -500, 5000  # outside SDAC limits, so anything beyond is an error
+PRICE_MIN, PRICE_MAX = -500, 5000  # market limits
 
 
 def md_table(df):
@@ -15,7 +15,6 @@ def md_table(df):
 
 
 def expected_hours(tz):
-    # every UTC hour of the period, plus the local date it belongs to
     start = pd.Timestamp(f"{FIRST_YEAR}-01-01", tz=tz).tz_convert("UTC")
     end = pd.Timestamp(f"{LAST_YEAR + 1}-01-01", tz=tz).tz_convert("UTC")
     hours = pd.date_range(start, end, freq="h", inclusive="left")
@@ -23,7 +22,7 @@ def expected_hours(tz):
 
 
 def check_completeness(hourly):
-    # missing hours, longest gap, and days with fewer hours than they should have (23/24/25 with DST)
+    # missing hours + longest gap
     rows = []
     for zone, (_, tz) in ZONES.items():
         grid = expected_hours(tz)
@@ -34,7 +33,6 @@ def check_completeness(hourly):
                              "longest_gap_h": len(z), "incomplete_days": z.local_date.nunique()})
                 continue
             missing = z[col].isna()
-            # longest run of missing hours in a row
             runs = missing.ne(missing.shift()).cumsum()
             longest = missing.groupby(runs).sum().max() if missing.any() else 0
             per_day = z.groupby("local_date")[col].agg(lambda s: s.isna().any())
@@ -45,7 +43,7 @@ def check_completeness(hourly):
 
 
 def check_dst(hourly):
-    # hours per local day on DST change days should be 23 (spring) and 25 (autumn)
+    # dst days should have 23 and 25 hours
     rows = []
     for zone, (_, tz) in ZONES.items():
         z = hourly[(hourly.zone == zone) & hourly.price.notna()]
@@ -59,7 +57,7 @@ def check_dst(hourly):
 
 
 def check_resolution(res):
-    # periods with the same time step per series, e.g. prices: 60 min until Sep 2025, then 15 min
+    # when did hourly -> 15min happen
     res = res.dropna(subset=["step_min"]).sort_values("date").copy()
     res["step_min"] = res.step_min.round().astype(int)
     key = ["zone", "dataset", "variable"]
@@ -67,7 +65,6 @@ def check_resolution(res):
     periods = (res.groupby(key + ["period"])
                .agg(step_min=("step_min", "first"), first_day=("date", "min"), last_day=("date", "max"), days=("date", "size"))
                .reset_index().drop(columns="period"))
-    # only show series that change, plus a count of the ones that don't
     n = periods.groupby(key).size()
     changing = periods.set_index(key).loc[n[n > 1].index].reset_index() if (n > 1).any() else periods.iloc[:0]
     return changing
@@ -81,7 +78,7 @@ def check_ranges(hourly, gen):
         if col in hourly:
             rows.append({"check": f"negative {col}", "rows": int((hourly[col] < 0).sum())})
     rows.append({"check": "negative generation (any fuel)", "rows": int((gen.generation_mw < 0).sum())})
-    # solar at night: local hour 0-3 with more than 1% of that zone's max solar
+    # solar at night = something wrong
     night = 0
     for zone, (_, tz) in ZONES.items():
         z = hourly[hourly.zone == zone]

@@ -1,5 +1,4 @@
-# downloads the gas price (IMF via FRED, monthly) and CO2 price (EEX auctions, daily)
-# saves raw files in data/raw/ and clean tables in data/clean/
+# gas (fred, monthly) and co2 (eex auctions) prices
 import io
 import zipfile
 
@@ -22,7 +21,7 @@ def download(url, path):
         print(f"skip {path.name}, already downloaded")
         return path.read_bytes()
     path.parent.mkdir(parents=True, exist_ok=True)
-    # FRED hangs on some custom user agents, the default one works
+    # fred hangs with custom user agent
     r = requests.get(url, timeout=120)
     r.raise_for_status()
     path.write_bytes(r.content)
@@ -36,13 +35,13 @@ def clean_gas(raw_bytes):
     df["month"] = pd.to_datetime(df["month"])
     df = df[(df.month.dt.year >= FIRST_YEAR - 1) & (df.month.dt.year <= LAST_YEAR)]
     df = df.dropna()
-    # USD per MMBtu -> USD per MWh -> EUR per MWh
+    # usd/mmbtu -> eur/mwh
     df["gas_eur_mwh"] = df.gas_usd_mmbtu / MWH_PER_MMBTU / df.usd_per_eur
     return df
 
 
 def find_header_row(sheet):
-    # EEX files have a few title rows before the real header
+    # eex files have title rows on top
     for i, row in sheet.iterrows():
         if row.astype(str).str.strip().str.lower().eq("date").any():
             return i
@@ -50,7 +49,7 @@ def find_header_row(sheet):
 
 
 def read_eex_sheet(content):
-    # calamine reads both the old .xls (2012-2019) and the newer .xlsx files
+    # calamine needed for old .xls files
     sheet = pd.read_excel(io.BytesIO(content), header=None, engine="calamine")
     h = find_header_row(sheet)
     df = sheet.iloc[h + 1:].copy()
@@ -58,7 +57,7 @@ def read_eex_sheet(content):
     price_col = [c for c in df.columns if "auction price" in c.lower()][0]
     out = pd.DataFrame({"date": pd.to_datetime(df["Date"], errors="coerce", dayfirst=True),
                         "co2_eur_t": pd.to_numeric(df[price_col], errors="coerce")})
-    # keep EUA (contract T3PA), drop aviation allowances (EUAA, contract code EAA3)
+    # eaa3 = aviation allowances, dont need them
     contract = df["Contract"].astype(str).str.strip().str.upper()
     out = out[~contract.str.startswith("EAA")]
     return out.dropna()
@@ -70,7 +69,7 @@ def clean_co2(raw_bytes):
         for name in sorted(z.namelist()):
             if not name.lower().endswith((".xlsx", ".xls")):
                 continue
-            # look at the file name only, the folder name contains "2012-2025"
+            # folder name has 2012-2025 in it so check only file name
             if not any(f"-{y}-" in name.split("/")[-1] for y in range(FIRST_YEAR - 1, LAST_YEAR + 1)):
                 continue
             df = read_eex_sheet(z.read(name))
@@ -78,7 +77,7 @@ def clean_co2(raw_bytes):
             frames.append(df)
     df = pd.concat(frames)
     df = df[(df.date.dt.year >= FIRST_YEAR - 1) & (df.date.dt.year <= LAST_YEAR)]
-    # several auctions can happen on one day (EU, Germany, Poland): take the mean
+    # mean in case 2 auctions on same day
     return df.groupby("date", as_index=False).co2_eur_t.mean().sort_values("date")
 
 

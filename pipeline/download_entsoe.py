@@ -1,6 +1,5 @@
-# downloads ENTSO-E data for every zone, year and dataset into data/raw/entsoe/
-# usage: python pipeline/download_entsoe.py            (everything)
-#        python pipeline/download_entsoe.py ES 2019    (one zone, one year, for testing)
+# downloads entsoe data, one file per zone/year/dataset
+# test run: python pipeline/download_entsoe.py ES 2019
 import os
 import sys
 import time
@@ -14,16 +13,15 @@ from config import RAW, ZONES, YEARS, DATASETS
 
 
 def to_long(data, dataset):
-    # turn whatever entsoe-py returns into: timestamp_utc, variable, value, unit
+    # makes everything long format
     if dataset == "prices":
-        # prices come with a currency column, which we keep as the unit
         long = pd.DataFrame({"timestamp_utc": data.index.tz_convert("UTC"), "variable": "prices",
                              "value": data["Price"].values, "unit": data["Currency"].values})
         return long.dropna(subset=["value"])
     if isinstance(data, pd.Series):
         data = data.to_frame(name=dataset)
     if isinstance(data.columns, pd.MultiIndex):
-        # generation comes as (fuel type, "Actual Aggregated" / "Actual Consumption")
+        # generation has 2 levels, only need actual aggregated
         data = data.loc[:, data.columns.get_level_values(1) == "Actual Aggregated"]
         data.columns = data.columns.get_level_values(0)
     data = data.copy()
@@ -54,7 +52,7 @@ def download_one(client, zone, year, dataset):
         print(f"skip {out.name} ({dataset}), already downloaded")
         return
     area, tz = ZONES[zone]
-    # one local calendar year, so DST days are complete
+    # local year so dst days are full
     start = pd.Timestamp(f"{year}-01-01", tz=tz)
     end = pd.Timestamp(f"{year + 1}-01-01", tz=tz)
 
@@ -66,7 +64,7 @@ def download_one(client, zone, year, dataset):
             print(f"NO DATA: {zone} {year} {dataset}")
             return
         except Exception as e:
-            # the API sometimes times out, so wait and try again
+            # api times out sometimes
             print(f"error {zone} {year} {dataset}: {e} (attempt {attempt + 1})")
             time.sleep(10 * (attempt + 1))
     else:
@@ -74,7 +72,7 @@ def download_one(client, zone, year, dataset):
         return
 
     long = to_long(data, dataset)
-    # keep only timestamps inside the year (some queries return a bit extra)
+    # api gives a bit extra sometimes
     long = long[(long.timestamp_utc >= start.tz_convert("UTC")) & (long.timestamp_utc < end.tz_convert("UTC"))]
     long.insert(0, "zone", zone)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -85,7 +83,7 @@ def download_one(client, zone, year, dataset):
 def main():
     load_dotenv()
     token = os.getenv("ENTSOE_API_TOKEN")
-    if not token or token == "your-token-here":
+    if not token or token == "your_token":
         sys.exit("No ENTSO-E token found. Put it in .env as ENTSOE_API_TOKEN=...")
     client = EntsoePandasClient(api_key=token)
 
