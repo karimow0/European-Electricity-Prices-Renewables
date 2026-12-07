@@ -1,23 +1,41 @@
 # European Electricity Prices & Renewables
 
-How do wind and solar affect day-ahead electricity prices in six European bidding zones
-(2019-2025), and what is that worth for a battery?
+How do wind and solar affect day-ahead electricity prices in Europe, and what is that worth for a battery?
 
-The questions, zones, period and methods were fixed before looking at the data.
-See [docs/scope.md](docs/scope.md).
+## Plan
 
-Work in progress.
+I fixed the questions, zones, period and methods before looking at any data, to avoid picking results that fit a story. Changes made later are listed at the bottom with the reason.
+
+**Zones:** Germany-Luxembourg, Spain, France, Italy North, Poland, Denmark West (DK1). They have very different energy mixes: wind and solar heavy, solar heavy, nuclear, gas, coal, and wind.
+
+**Period:** 2019 to 2025.
+
+**Questions**
+1. How much does 1 extra GW of wind or solar change the day-ahead price in each zone? Linear regression with controls for demand, gas and CO2 prices, hour, weekday and month. Wind, solar and demand are the day-ahead forecasts, because that is what the market knows when the price is set.
+2. How often do negative prices happen, and when? Descriptive stats plus logistic regression.
+3. Can a simple model predict tomorrow's hourly prices better than "same hour last week"? Gradient boosting, trained on 2019-2023, tested on 2025.
+4. How much could a 1 MW / 2 MWh battery earn by buying low and selling high? A simple rule compared with the best possible schedule (linear programming). This is an upper bound: perfect foresight, no fees.
+
+**Robustness:** every zone separately, with and without 2022, one model per year, and actual generation instead of forecasts.
+
+**Confounders I can't fully control:** cross-border flows, French nuclear outages in 2022, the Iberian gas price cap (June 2022 to 2023). Gas prices are monthly only.
+
+## Data
+
+- ENTSO-E Transparency Platform: day-ahead prices, load, generation, wind and solar forecasts
+- Gas: IMF monthly EU gas price (FRED series PNGASEUUSDM), converted to EUR/MWh
+- CO2: EEX EU ETS auction prices
+
+Everything is stored in UTC and averaged to hourly values. Day-ahead prices switched to 15-minute steps on 1 October 2025.
 
 ## Project structure
 
 ```
-docs/        scope and analysis plan
-pipeline/    Python scripts: download, clean, validate, store
-sql/         SQL transformations (DuckDB)
-notebooks/   analysis for the four questions
-reports/     data quality report (made by the pipeline)
-dashboard/   Tableau workbook and exports
-data/        raw and clean data, DuckDB file (not in git, rebuilt by the pipeline)
+pipeline/    download, clean, validate, build the database
+sql/         duckdb views
+notebooks/   analysis
+reports/     data quality report
+dashboard/   tableau
 ```
 
 ## Setup
@@ -34,25 +52,18 @@ Then make a `.env` file in the project folder with one line: `ENTSOE_API_TOKEN=y
 
 ## Running the pipeline
 
-Run from the project folder, in this order:
-
 ```
-python pipeline/download_fuel_prices.py   # gas + co2, no token needed
-python pipeline/download_entsoe.py        # needs token in .env, slow
-python pipeline/clean_entsoe.py           # hourly tables in utc
-python pipeline/validate.py               # writes reports/data_quality.md
-python pipeline/build_db.py               # builds data/electricity.duckdb
+python pipeline/download_fuel_prices.py
+python pipeline/download_entsoe.py
+python pipeline/clean_entsoe.py
+python pipeline/validate.py
+python pipeline/build_db.py
 ```
 
-Downloads are skipped if the file already exists, so a stopped run can be restarted.
+## Changes to the plan
 
-## Data sources
-
-- ENTSO-E Transparency Platform: day-ahead prices, load, generation, wind and solar forecasts
-- IMF Primary Commodity Prices (via FRED): monthly EU gas price
-- EEX: EU ETS primary auction results (CO2 price)
-- Ember: cleaned wholesale prices, used only as a cross-check
+None yet.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT

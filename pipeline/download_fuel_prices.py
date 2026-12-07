@@ -1,20 +1,16 @@
 # gas (fred, monthly) and co2 (eex auctions) prices
-import io
-import zipfile
-
+import io,zipfile
 import pandas as pd
 import requests
-
 from config import RAW, CLEAN, FIRST_YEAR, LAST_YEAR
 
-FRED_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PNGASEUUSDM,EXUSEU"
-EEX_URL = (
+FRED_URL="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PNGASEUUSDM,EXUSEU"
+EEX_URL=(
     "https://www.eex.com/fileadmin/EEX/Downloads/Markets/Environmentals/"
     "EUA_Emission_Spot_Primary_Market_Auction_Report/Archive_Reports/"
     "emission-spot-primary-market-auction-report-2012-2025-data.zip"
 )
-MWH_PER_MMBTU = 0.293071
-
+MWH_PER_MMBTU=0.293071
 
 def download(url, path):
     if path.exists():
@@ -22,23 +18,21 @@ def download(url, path):
         return path.read_bytes()
     path.parent.mkdir(parents=True, exist_ok=True)
     # fred hangs with custom user agent
-    r = requests.get(url, timeout=120)
+    r=requests.get(url, timeout=120)
     r.raise_for_status()
     path.write_bytes(r.content)
     print(f"downloaded {path.name} ({len(r.content) / 1e6:.1f} MB)")
     return r.content
 
-
 def clean_gas(raw_bytes):
-    df = pd.read_csv(io.BytesIO(raw_bytes))
-    df.columns = ["month", "gas_usd_mmbtu", "usd_per_eur"]
-    df["month"] = pd.to_datetime(df["month"])
-    df = df[(df.month.dt.year >= FIRST_YEAR - 1) & (df.month.dt.year <= LAST_YEAR)]
-    df = df.dropna()
+    df=pd.read_csv(io.BytesIO(raw_bytes))
+    df.columns=["month", "gas_usd_mmbtu", "usd_per_eur"]
+    df["month"]=pd.to_datetime(df["month"])
+    df=df[(df.month.dt.year >= FIRST_YEAR-1) & (df.month.dt.year <= LAST_YEAR)]
+    df=df.dropna()
     # usd/mmbtu -> eur/mwh
-    df["gas_eur_mwh"] = df.gas_usd_mmbtu / MWH_PER_MMBTU / df.usd_per_eur
+    df["gas_eur_mwh"]=df.gas_usd_mmbtu / MWH_PER_MMBTU / df.usd_per_eur
     return df
-
 
 def find_header_row(sheet):
     # eex files have title rows on top
@@ -47,51 +41,45 @@ def find_header_row(sheet):
             return i
     raise ValueError("no header row with 'Date' found")
 
-
 def read_eex_sheet(content):
     # calamine needed for old .xls files
-    sheet = pd.read_excel(io.BytesIO(content), header=None, engine="calamine")
-    h = find_header_row(sheet)
-    df = sheet.iloc[h + 1:].copy()
-    df.columns = sheet.iloc[h].fillna("").astype(str).str.strip()
-    price_col = [c for c in df.columns if "auction price" in c.lower()][0]
-    out = pd.DataFrame({"date": pd.to_datetime(df["Date"], errors="coerce", dayfirst=True),
+    sheet=pd.read_excel(io.BytesIO(content), header=None, engine="calamine")
+    h=find_header_row(sheet)
+    df=sheet.iloc[h+1:].copy()
+    df.columns=sheet.iloc[h].fillna("").astype(str).str.strip()
+    price_col=[c for c in df.columns if "auction price" in c.lower()][0]
+    out=pd.DataFrame({"date": pd.to_datetime(df["Date"], errors="coerce", dayfirst=True),
                         "co2_eur_t": pd.to_numeric(df[price_col], errors="coerce")})
     # eaa3 = aviation allowances, dont need them
-    contract = df["Contract"].astype(str).str.strip().str.upper()
-    out = out[~contract.str.startswith("EAA")]
+    contract=df["Contract"].astype(str).str.strip().str.upper()
+    out=out[~contract.str.startswith("EAA")]
     return out.dropna()
 
-
 def clean_co2(raw_bytes):
-    frames = []
+    frames=[]
     with zipfile.ZipFile(io.BytesIO(raw_bytes)) as z:
         for name in sorted(z.namelist()):
             if not name.lower().endswith((".xlsx", ".xls")):
                 continue
             # folder name has 2012-2025 in it so check only file name
-            if not any(f"-{y}-" in name.split("/")[-1] for y in range(FIRST_YEAR - 1, LAST_YEAR + 1)):
+            if not any(f"-{y}-" in name.split("/")[-1] for y in range(FIRST_YEAR-1, LAST_YEAR+1)):
                 continue
-            df = read_eex_sheet(z.read(name))
+            df=read_eex_sheet(z.read(name))
             print(f"  {name}: {len(df)} auctions")
             frames.append(df)
-    df = pd.concat(frames)
-    df = df[(df.date.dt.year >= FIRST_YEAR - 1) & (df.date.dt.year <= LAST_YEAR)]
+    df=pd.concat(frames)
+    df=df[(df.date.dt.year >= FIRST_YEAR-1) & (df.date.dt.year <= LAST_YEAR)]
     # mean in case 2 auctions on same day
     return df.groupby("date", as_index=False).co2_eur_t.mean().sort_values("date")
 
-
 def main():
     CLEAN.mkdir(parents=True, exist_ok=True)
-
-    gas = clean_gas(download(FRED_URL, RAW / "fuel" / "fred_gas_eurusd.csv"))
+    gas=clean_gas(download(FRED_URL, RAW / "fuel" / "fred_gas_eurusd.csv"))
     gas.to_parquet(CLEAN / "gas_monthly.parquet", index=False)
     print(f"gas: {len(gas)} months, {gas.month.min():%Y-%m} to {gas.month.max():%Y-%m}")
-
-    co2 = clean_co2(download(EEX_URL, RAW / "fuel" / "eex_auctions_2012_2025.zip"))
+    co2=clean_co2(download(EEX_URL, RAW / "fuel" / "eex_auctions_2012_2025.zip"))
     co2.to_parquet(CLEAN / "co2_daily.parquet", index=False)
     print(f"co2: {len(co2)} auction days, {co2.date.min():%Y-%m-%d} to {co2.date.max():%Y-%m-%d}")
-
 
 if __name__ == "__main__":
     main()
