@@ -15,6 +15,7 @@ docs/        scope and analysis plan
 pipeline/    Python scripts: download, clean, validate, store
 sql/         SQL transformations (DuckDB)
 notebooks/   analysis for the four questions
+reports/     data quality report (made by the pipeline)
 dashboard/   Tableau workbook and exports
 data/        raw and clean data, DuckDB file (not in git, rebuilt by the pipeline)
 ```
@@ -29,6 +30,20 @@ source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env   # then paste your ENTSO-E API token into .env
 ```
+
+## Running the pipeline
+
+Run from the project folder, in this order:
+
+```
+python pipeline/download_fuel_prices.py   # gas and CO2 prices (no token needed)
+python pipeline/download_entsoe.py        # ENTSO-E data, needs the token in .env (slow, run once)
+python pipeline/clean_entsoe.py           # hourly tables in UTC
+python pipeline/validate.py               # data quality report -> reports/data_quality.md
+python pipeline/build_db.py               # DuckDB database -> data/electricity.duckdb
+```
+
+Downloads are skipped if the file already exists, so a stopped run can be restarted.
 
 ## Data sources
 
