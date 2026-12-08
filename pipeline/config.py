@@ -6,7 +6,7 @@ DATA=ROOT / "data"
 RAW=DATA / "raw"
 CLEAN=DATA / "clean"
 DB_PATH=DATA / "electricity.duckdb"
-REPORTS=ROOT / "reports"
+RESULTS=DATA / "results"
 
 # zone: entsoe name + timezone
 ZONES={

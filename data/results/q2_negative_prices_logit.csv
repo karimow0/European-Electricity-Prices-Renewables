@@ -1,0 +1,61 @@
+model,zone,var,odds_ratio,ci_low,ci_high,n,neg_hours
+main,DE_LU,wind_fc_gw,1.388,1.353,1.424,58762,2047
+main,DE_LU,solar_fc_gw,1.44,1.401,1.48,58762,2047
+main,DE_LU,load_fc_gw,0.688,0.659,0.718,58762,2047
+main,DE_LU,is_weekend,1.098,0.661,1.824,58762,2047
+main,DK_1,wind_fc_gw,2.903,2.482,3.395,53214,1537
+main,DK_1,solar_fc_gw,5.144,3.869,6.838,53214,1537
+main,DK_1,load_fc_gw,1.749,0.825,3.704,53214,1537
+main,DK_1,is_weekend,6.922,4.343,11.032,53214,1537
+main,ES,wind_fc_gw,1.175,1.09,1.266,19230,784
+main,ES,solar_fc_gw,1.851,1.68,2.038,19230,784
+main,ES,load_fc_gw,0.655,0.58,0.739,19230,784
+main,ES,is_weekend,1.177,0.587,2.357,19230,784
+main,FR,wind_fc_gw,1.303,1.244,1.365,43148,1196
+main,FR,solar_fc_gw,1.479,1.397,1.565,43148,1196
+main,FR,load_fc_gw,0.711,0.675,0.749,43148,1196
+main,FR,is_weekend,1.327,0.863,2.039,43148,1196
+main,PL,wind_fc_gw,2.162,1.894,2.469,29266,541
+main,PL,solar_fc_gw,2.476,2.099,2.92,29266,541
+main,PL,load_fc_gw,0.554,0.471,0.651,29266,541
+main,PL,is_weekend,2.275,1.208,4.287,29266,541
+without 2022,DE_LU,wind_fc_gw,1.394,1.356,1.433,48221,1975
+without 2022,DE_LU,solar_fc_gw,1.442,1.401,1.484,48221,1975
+without 2022,DE_LU,load_fc_gw,0.696,0.665,0.728,48221,1975
+without 2022,DE_LU,is_weekend,1.405,0.826,2.392,48221,1975
+without 2022,DK_1,wind_fc_gw,2.969,2.527,3.489,45717,1499
+without 2022,DK_1,solar_fc_gw,4.623,3.492,6.12,45717,1499
+without 2022,DK_1,load_fc_gw,1.619,0.769,3.411,45717,1499
+without 2022,DK_1,is_weekend,7.06,4.441,11.224,45717,1499
+without 2022,ES,wind_fc_gw,1.165,1.08,1.256,16480,784
+without 2022,ES,solar_fc_gw,1.772,1.612,1.948,16480,784
+without 2022,ES,load_fc_gw,0.677,0.598,0.767,16480,784
+without 2022,ES,is_weekend,1.397,0.678,2.878,16480,784
+without 2022,FR,wind_fc_gw,1.279,1.22,1.341,36976,1192
+without 2022,FR,solar_fc_gw,1.448,1.37,1.53,36976,1192
+without 2022,FR,load_fc_gw,0.71,0.673,0.748,36976,1192
+without 2022,FR,is_weekend,1.393,0.898,2.158,36976,1192
+without 2022,PL,wind_fc_gw,2.136,1.871,2.438,24211,541
+without 2022,PL,solar_fc_gw,2.431,2.059,2.872,24211,541
+without 2022,PL,load_fc_gw,0.56,0.476,0.658,24211,541
+without 2022,PL,is_weekend,2.318,1.231,4.366,24211,541
+2023-2025 only,DE_LU,wind_fc_gw,1.406,1.362,1.45,19206,1320
+2023-2025 only,DE_LU,solar_fc_gw,1.486,1.43,1.545,19206,1320
+2023-2025 only,DE_LU,load_fc_gw,0.674,0.641,0.709,19206,1320
+2023-2025 only,DE_LU,is_weekend,1.043,0.574,1.894,19206,1320
+2023-2025 only,DK_1,wind_fc_gw,2.579,2.044,3.253,19095,1085
+2023-2025 only,DK_1,solar_fc_gw,0.924,0.607,1.407,19095,1085
+2023-2025 only,DK_1,load_fc_gw,5.327,2.268,12.508,19095,1085
+2023-2025 only,DK_1,is_weekend,11.185,6.696,18.684,19095,1085
+2023-2025 only,ES,wind_fc_gw,1.158,1.074,1.249,8230,784
+2023-2025 only,ES,solar_fc_gw,1.693,1.508,1.899,8230,784
+2023-2025 only,ES,load_fc_gw,0.693,0.609,0.789,8230,784
+2023-2025 only,ES,is_weekend,1.507,0.719,3.16,8230,784
+2023-2025 only,FR,wind_fc_gw,1.258,1.191,1.328,15640,1003
+2023-2025 only,FR,solar_fc_gw,1.416,1.306,1.534,15640,1003
+2023-2025 only,FR,load_fc_gw,0.712,0.674,0.752,15640,1003
+2023-2025 only,FR,is_weekend,1.282,0.798,2.061,15640,1003
+2023-2025 only,PL,wind_fc_gw,2.102,1.838,2.404,15165,541
+2023-2025 only,PL,solar_fc_gw,2.387,2.009,2.835,15165,541
+2023-2025 only,PL,load_fc_gw,0.563,0.478,0.662,15165,541
+2023-2025 only,PL,is_weekend,2.302,1.218,4.349,15165,541

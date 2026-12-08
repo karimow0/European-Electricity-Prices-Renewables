@@ -1,6 +1,6 @@
-# data checks, writes reports/data_quality.md
+# data checks, writes data/data_quality.md
 import pandas as pd
-from config import CLEAN, REPORTS, ZONES, FIRST_YEAR, LAST_YEAR
+from config import CLEAN, DATA, ZONES, FIRST_YEAR, LAST_YEAR
 
 MAIN_COLUMNS=["price", "load_actual", "load_forecast", "solar_forecast",
                 "wind_onshore_forecast", "wind_offshore_forecast"]
@@ -94,7 +94,7 @@ def check_fuel():
     return "\n".join(lines) + "\n"
 
 def main():
-    REPORTS.mkdir(exist_ok=True)
+    DATA.mkdir(exist_ok=True)
     out=["# Data quality report\n",
            "Made by `pipeline/validate.py`.\n"]
     if (CLEAN / "gas_monthly.parquet").exists():
@@ -116,7 +116,7 @@ def main():
                 "All six zones keep the same EIC code for the whole period. "
                 "Italy's zone reform of 1 January 2021 is checked by looking for a break in IT_NORD load (see notebooks).\n"]
         out+=["## 8. Cross-check with Ember prices\n", "Not run yet.\n"]
-    (REPORTS / "data_quality.md").write_text("\n".join(out))
+    (DATA / "data_quality.md").write_text("\n".join(out))
     print("\n".join(out))
 
 if __name__ == "__main__":

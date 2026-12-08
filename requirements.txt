@@ -10,7 +10,6 @@ python-calamine==0.10.0
 statsmodels==0.15.0
 scikit-learn==1.9.1
 scipy==1.18.1
-pulp==4.3.1
 matplotlib==3.11.2
 jupyterlab==4.6.7
 tabulate==0.10.0

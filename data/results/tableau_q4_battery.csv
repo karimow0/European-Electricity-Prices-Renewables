@@ -1,0 +1,127 @@
+zone,year,strategy,eur_per_mw
+DE_LU,2019,simple rule,13107.0
+DE_LU,2020,simple rule,14614.0
+DE_LU,2021,simple rule,31298.0
+DE_LU,2022,simple rule,81245.0
+DE_LU,2023,simple rule,45758.0
+DE_LU,2024,simple rule,57066.0
+DE_LU,2025,simple rule,64244.0
+DK_1,2019,simple rule,10274.0
+DK_1,2020,simple rule,13422.0
+DK_1,2021,simple rule,27460.0
+DK_1,2022,simple rule,74837.0
+DK_1,2023,simple rule,41800.0
+DK_1,2024,simple rule,48607.0
+DK_1,2025,simple rule,57927.0
+ES,2019,simple rule,5762.0
+ES,2020,simple rule,6781.0
+ES,2021,simple rule,19440.0
+ES,2022,simple rule,39319.0
+ES,2023,simple rule,36121.0
+ES,2024,simple rule,37351.0
+ES,2025,simple rule,54206.0
+FR,2019,simple rule,12799.0
+FR,2020,simple rule,12949.0
+FR,2021,simple rule,33532.0
+FR,2022,simple rule,72125.0
+FR,2023,simple rule,39605.0
+FR,2024,simple rule,39737.0
+FR,2025,simple rule,47407.0
+IT_NORD,2019,simple rule,11689.0
+IT_NORD,2020,simple rule,12221.0
+IT_NORD,2021,simple rule,23041.0
+IT_NORD,2022,simple rule,67192.0
+IT_NORD,2023,simple rule,33950.0
+IT_NORD,2024,simple rule,29159.0
+IT_NORD,2025,simple rule,29998.0
+PL,2019,simple rule,6736.0
+PL,2020,simple rule,7584.0
+PL,2021,simple rule,17145.0
+PL,2022,simple rule,65401.0
+PL,2023,simple rule,27837.0
+PL,2024,simple rule,58732.0
+PL,2025,simple rule,71934.0
+DE_LU,2019,"best, 1 cycle/day",14511.0
+DE_LU,2020,"best, 1 cycle/day",16391.0
+DE_LU,2021,"best, 1 cycle/day",38057.0
+DE_LU,2022,"best, 1 cycle/day",89448.0
+DE_LU,2023,"best, 1 cycle/day",49424.0
+DE_LU,2024,"best, 1 cycle/day",59553.0
+DE_LU,2025,"best, 1 cycle/day",67353.0
+DK_1,2019,"best, 1 cycle/day",11711.0
+DK_1,2020,"best, 1 cycle/day",15809.0
+DK_1,2021,"best, 1 cycle/day",35390.0
+DK_1,2022,"best, 1 cycle/day",83802.0
+DK_1,2023,"best, 1 cycle/day",45732.0
+DK_1,2024,"best, 1 cycle/day",51473.0
+DK_1,2025,"best, 1 cycle/day",60917.0
+ES,2019,"best, 1 cycle/day",5822.0
+ES,2020,"best, 1 cycle/day",7030.0
+ES,2021,"best, 1 cycle/day",19760.0
+ES,2022,"best, 1 cycle/day",40568.0
+ES,2023,"best, 1 cycle/day",36704.0
+ES,2024,"best, 1 cycle/day",37675.0
+ES,2025,"best, 1 cycle/day",54457.0
+FR,2019,"best, 1 cycle/day",12986.0
+FR,2020,"best, 1 cycle/day",13254.0
+FR,2021,"best, 1 cycle/day",35167.0
+FR,2022,"best, 1 cycle/day",79457.0
+FR,2023,"best, 1 cycle/day",41576.0
+FR,2024,"best, 1 cycle/day",40866.0
+FR,2025,"best, 1 cycle/day",48633.0
+IT_NORD,2019,"best, 1 cycle/day",12233.0
+IT_NORD,2020,"best, 1 cycle/day",12438.0
+IT_NORD,2021,"best, 1 cycle/day",24110.0
+IT_NORD,2022,"best, 1 cycle/day",68558.0
+IT_NORD,2023,"best, 1 cycle/day",34860.0
+IT_NORD,2024,"best, 1 cycle/day",29716.0
+IT_NORD,2025,"best, 1 cycle/day",30478.0
+PL,2019,"best, 1 cycle/day",7926.0
+PL,2020,"best, 1 cycle/day",8815.0
+PL,2021,"best, 1 cycle/day",21913.0
+PL,2022,"best, 1 cycle/day",70033.0
+PL,2023,"best, 1 cycle/day",31480.0
+PL,2024,"best, 1 cycle/day",63215.0
+PL,2025,"best, 1 cycle/day",75677.0
+DE_LU,2019,"best, no cycle limit",19839.0
+DE_LU,2020,"best, no cycle limit",22564.0
+DE_LU,2021,"best, no cycle limit",53431.0
+DE_LU,2022,"best, no cycle limit",128344.0
+DE_LU,2023,"best, no cycle limit",69130.0
+DE_LU,2024,"best, no cycle limit",81738.0
+DE_LU,2025,"best, no cycle limit",91144.0
+DK_1,2019,"best, no cycle limit",15517.0
+DK_1,2020,"best, no cycle limit",21678.0
+DK_1,2021,"best, no cycle limit",48519.0
+DK_1,2022,"best, no cycle limit",118673.0
+DK_1,2023,"best, no cycle limit",62179.0
+DK_1,2024,"best, no cycle limit",70334.0
+DK_1,2025,"best, no cycle limit",82425.0
+ES,2019,"best, no cycle limit",7185.0
+ES,2020,"best, no cycle limit",8938.0
+ES,2021,"best, no cycle limit",26296.0
+ES,2022,"best, no cycle limit",54930.0
+ES,2023,"best, no cycle limit",50726.0
+ES,2024,"best, no cycle limit",51705.0
+ES,2025,"best, no cycle limit",74443.0
+FR,2019,"best, no cycle limit",17177.0
+FR,2020,"best, no cycle limit",17664.0
+FR,2021,"best, no cycle limit",48459.0
+FR,2022,"best, no cycle limit",106232.0
+FR,2023,"best, no cycle limit",60460.0
+FR,2024,"best, no cycle limit",61618.0
+FR,2025,"best, no cycle limit",72970.0
+IT_NORD,2019,"best, no cycle limit",15887.0
+IT_NORD,2020,"best, no cycle limit",16098.0
+IT_NORD,2021,"best, no cycle limit",30093.0
+IT_NORD,2022,"best, no cycle limit",88130.0
+IT_NORD,2023,"best, no cycle limit",47797.0
+IT_NORD,2024,"best, no cycle limit",42705.0
+IT_NORD,2025,"best, no cycle limit",42146.0
+PL,2019,"best, no cycle limit",9212.0
+PL,2020,"best, no cycle limit",10522.0
+PL,2021,"best, no cycle limit",27269.0
+PL,2022,"best, no cycle limit",92990.0
+PL,2023,"best, no cycle limit",42045.0
+PL,2024,"best, no cycle limit",83395.0
+PL,2025,"best, no cycle limit",98830.0
